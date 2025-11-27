@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>SK Bill - Business Billing</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="container">
+        <h1>SK Bill</h1>
+        <div class="header-actions">
+          <button id="analyticsBtn" class="btn">Analytics</button>
+          <button id="billHistoryBtn" class="btn">Bill History</button>
+          <button id="saveBillBtn" class="btn btn-primary">Save Bill</button>
+          <button id="newInvoiceBtn" class="btn">New Bill</button>
+          <button id="printBtn" class="btn btn-primary">Print / Save PDF</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="bill-meta">
+        <div class="meta-left">
+          <label>
+            Business Name
+            <input id="businessName" type="text" placeholder="Your Business Pvt. Ltd.">
+          </label>
+          <label>
+            Address
+            <textarea id="businessAddress" rows="2" placeholder="Street, City, State, ZIP"></textarea>
+          </label>
+        </div>
+        <div class="meta-right">
+          <label>
+            Bill No.
+            <input id="invoiceNumber" type="text" placeholder="INV-0001">
+          </label>
+          <label>
+            Date
+            <input id="invoiceDate" type="date">
+          </label>
+        </div>
+      </section>
+
+      <section class="customer">
+        <h2>Customer</h2>
+        <div class="customer-search">
+          <label>
+            Search Customer
+            <input id="customerSearch" type="text" placeholder="Type name or phone to search...">
+          </label>
+          <div id="customerResults" class="customer-results" style="display: none;">
+            <!-- Customer search results will appear here -->
+          </div>
+        </div>
+        <div class="grid-2">
+          <label>
+            Name
+            <input id="customerName" type="text" placeholder="Customer Name">
+          </label>
+          <label>
+            Phone
+            <input id="customerPhone" type="tel" placeholder="+91-XXXXXXXXXX">
+          </label>
+          <label class="span-2">
+            Address
+            <textarea id="customerAddress" rows="2" placeholder="Street, City, State, ZIP"></textarea>
+          </label>
+        </div>
+        <div class="customer-actions">
+          <button id="saveCustomerBtn" class="btn">Save as New Customer</button>
+          <button id="clearCustomerBtn" class="btn">Clear</button>
+        </div>
+      </section>
+
+      <section class="items">
+        <div class="items-header">
+          <h2>Products / Services</h2>
+          <button id="addItemBtn" class="btn">+ Add Item</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="itemsTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Product</th>
+                <th>Package</th>
+                <th>Description</th>
+                <th>HSN/SKU</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Tax %</th>
+                <th>Line Total</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody">
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="summary">
+        <div class="notes">
+          <label>
+            Notes
+            <textarea id="notes" rows="4" placeholder="Terms, bank details, or special instructions"></textarea>
+          </label>
+        </div>
+        <div class="totals">
+          <div class="row">
+            <span>Subtotal</span>
+            <span id="subtotal">0.00</span>
+          </div>
+          <div class="row">
+            <span>Tax Total</span>
+            <span id="taxTotal">0.00</span>
+          </div>
+          <div class="row">
+            <label for="discountInput">Discount</label>
+            <div class="input-with-addon">
+              <input id="discountInput" type="number" min="0" step="0.01" value="0">
+              <select id="discountType">
+                <option value="flat">₹</option>
+                <option value="percent">%</option>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <span>Discount Amount</span>
+            <span id="discountAmount">0.00</span>
+          </div>
+          <div class="row grand">
+            <span>Grand Total</span>
+            <span id="grandTotal">0.00</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bill History Modal -->
+    <div id="billHistoryModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Bill History</h2>
+          <button id="closeHistoryBtn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="history-controls">
+            <input type="text" id="searchBills" placeholder="Search by customer name or bill number...">
+            <button id="refreshBillsBtn" class="btn">Refresh</button>
+          </div>
+          <div class="table-wrapper">
+            <table id="billHistoryTable">
+              <thead>
+                <tr>
+                  <th>Bill #</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="billHistoryBody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bill Details Modal -->
+    <div id="billDetailsModal" class="modal">
+      <div class="modal-content large">
+        <div class="modal-header">
+          <h2>Bill Details</h2>
+          <button id="closeDetailsBtn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body" id="billDetailsContent">
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytics Modal -->
+    <div id="analyticsModal" class="modal">
+      <div class="modal-content large">
+        <div class="modal-header">
+          <h2>Sales Analytics</h2>
+          <button id="closeAnalyticsBtn" class="close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="analytics-controls">
+            <div class="period-selector">
+              <button class="period-btn active" data-period="day">Today</button>
+              <button class="period-btn" data-period="week">This Week</button>
+              <button class="period-btn" data-period="month">This Month</button>
+            </div>
+            <button id="refreshAnalyticsBtn" class="btn">Refresh</button>
+          </div>
+          
+          <div class="analytics-summary" id="analyticsSummary">
+            <!-- Summary cards will be inserted here -->
+          </div>
+          
+          <div class="analytics-section">
+            <h3>Product Sales</h3>
+            <div class="table-wrapper">
+              <table id="productSalesTable">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Package</th>
+                    <th>Quantity Sold</th>
+                    <th>Orders</th>
+                    <th>Total Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="productSalesBody">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <div class="container small">Made with ❤ for quick billing</div>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+  </html>
+
+
